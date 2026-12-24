@@ -1,0 +1,176 @@
+
+
+@baseUrl = http://localhost:5000/api
+
+
+### ---------------- 1. REGISTER (public) ----------------
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "testuser1@gmail.com",
+  "password": "Test1234"
+}
+
+
+### 1b. REGISTER with a short password -> expect 400
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Short Pass",
+  "email": "shortpass@gmail.com",
+  "password": "123"
+}
+
+
+### 1c. REGISTER the officer account
+
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Officer One",
+  "email": "officer1@gmail.com",
+  "password": "Officer123"
+}
+
+
+### ---------------- 2. LOGIN (public) ----------------
+# @name loginUser
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser1@gmail.com",
+  "password": "Test1234"
+}
+
+###
+@userToken = {{loginUser.response.body.token}}
+
+
+# @name loginOfficer
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "officer1@gmail.com",
+  "password": "Officer123"
+}
+
+###
+@officerToken = {{loginOfficer.response.body.token}}
+
+
+### 2b. LOGIN with a wrong password -> expect 401 or 400
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser1@gmail.com",
+  "password": "wrongpassword"
+}
+
+
+### ---------------- 3. MY MIDDLEWARE (authenticateToken) ----------------
+
+### 3a. No token -> expect 401 "Access denied. Please provide a token."
+GET {{baseUrl}}/complaints
+
+
+### 3b. Fake token -> expect 401 "Invalid or expired token."
+GET {{baseUrl}}/complaints
+Authorization: Bearer abc.def.ghi
+
+
+### 3c. Valid token -> expect 200
+GET {{baseUrl}}/complaints
+Authorization: Bearer {{userToken}}
+
+
+### ---------------- 4. COMPLAINTS CRUD (any logged-in user) ----------------
+
+### 4a. CREATE a complaint -> expect 201
+# Check Madhukar's complaint model and change the field names if needed.
+# @name createComplaint
+POST {{baseUrl}}/complaints
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Water leakage in hostel",
+  "description": "Water is leaking from the roof in block A"
+}
+
+###
+# Copy the complaint id from the response above and paste it here:
+@complaintId = PASTE_COMPLAINT_ID_HERE
+
+
+### 4b. READ all -> expect 200
+GET {{baseUrl}}/complaints
+Authorization: Bearer {{userToken}}
+
+
+### 4c. READ one -> expect 200
+GET {{baseUrl}}/complaints/{{complaintId}}
+Authorization: Bearer {{userToken}}
+
+
+### 4d. UPDATE -> expect 200
+PUT {{baseUrl}}/complaints/{{complaintId}}
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "description": "Water is leaking badly from the roof in block A"
+}
+
+
+### ---------------- 5. MY ACCESS RULE (allowOfficer) ----------------
+
+### 5a. Normal user tries to resolve -> expect 403 Forbidden
+PATCH {{baseUrl}}/complaints/{{complaintId}}/resolve
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "resolutionNote": "The complaint has been resolved."
+}
+
+
+### 5b. No token on the resolve route -> expect 401
+PATCH {{baseUrl}}/complaints/{{complaintId}}/resolve
+Content-Type: application/json
+
+{
+  "resolutionNote": "The complaint has been resolved."
+}
+
+
+### 5c. Officer resolves -> expect 200
+PATCH {{baseUrl}}/complaints/{{complaintId}}/resolve
+Authorization: Bearer {{officerToken}}
+Content-Type: application/json
+
+{
+  "resolutionNote": "The complaint has been resolved."
+}
+
+
+### 5d. Officer resolves WITHOUT a resolution note -> expect an error (400) from the Data rule
+PATCH {{baseUrl}}/complaints/{{complaintId}}/resolve
+Authorization: Bearer {{officerToken}}
+Content-Type: application/json
+
+{
+}
+
+
+### ---------------- 6. DELETE (do this last) ----------------
+
+### 6a. DELETE the complaint -> expect 200
+DELETE {{baseUrl}}/complaints/{{complaintId}}
+Authorization: Bearer {{userToken}}

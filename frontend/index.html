@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>CivicDesk — Complaint redressal</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main id="authView" class="auth-layout">
+      <section class="auth-story" aria-label="About CivicDesk">
+        <a class="brand brand-light" href="#" aria-label="CivicDesk home">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>Civic<span class="brand-light-accent">Desk</span></span>
+        </a>
+        <div class="story-copy">
+          <p class="eyebrow eyebrow-light">YOUR VOICE, IN ACTION</p>
+          <h1>A better way to make things better.</h1>
+          <p>Report local issues, follow every update, and help your community move forward.</p>
+        </div>
+        <div class="story-card">
+          <span class="story-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5 9.2 17 19 7"/></svg>
+          </span>
+          <div>
+            <strong>Every report has a next step.</strong>
+            <span>Stay in the loop from submission to resolution.</span>
+          </div>
+          <span class="story-spark" aria-hidden="true">✳</span>
+        </div>
+        <div class="story-footer"><span class="story-dot"></span> A community that works, together.</div>
+        <div class="story-orb story-orb-one" aria-hidden="true"></div>
+        <div class="story-orb story-orb-two" aria-hidden="true"></div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-topline">
+          <span class="mobile-brand brand">
+            <span class="brand-mark" aria-hidden="true">C</span>
+            <span>Civic<span>Desk</span></span>
+          </span>
+          <span class="auth-prompt">A safer, smoother community starts here.</span>
+        </div>
+        <div class="auth-card">
+          <div class="auth-heading">
+            <p class="eyebrow">WELCOME TO CIVICDESK</p>
+            <h2 id="authTitle">Good to have you back.</h2>
+            <p id="authDescription">Sign in to see what’s happening in your community.</p>
+          </div>
+          <div class="auth-tabs" role="tablist" aria-label="Account options">
+            <button class="auth-tab is-active" id="loginTab" type="button" role="tab" aria-selected="true">Sign in</button>
+            <button class="auth-tab" id="registerTab" type="button" role="tab" aria-selected="false">Create account</button>
+          </div>
+          <form id="authForm" novalidate>
+            <label class="field" id="nameField" hidden>
+              <span>Full name</span>
+              <input id="authName" name="name" autocomplete="name" placeholder="How should we call you?">
+            </label>
+            <label class="field">
+              <span>Email address</span>
+              <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" required>
+            </label>
+            <label class="field api-field">
+              <span>API address</span>
+              <input id="apiBase" name="apiBase" type="url" autocomplete="url" spellcheck="false">
+              <small>Use the address where your existing backend is running.</small>
+            </label>
+            <p id="authError" class="form-message" role="alert" hidden></p>
+            <button class="button button-primary auth-submit" id="authSubmit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+          </form>
+          <p class="auth-note"><span class="lock-icon" aria-hidden="true">▣</span> Your account details stay private and secure.</p>
+        </div>
+        <p class="auth-legal">Built for better neighborhoods <span>·</span> LG-14 Community Services</p>
+      </section>
+    </main>
+
+    <div id="appView" class="app-shell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand sidebar-brand" href="#" aria-label="CivicDesk home">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>Civic<span>Desk</span></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="nav-link is-current" id="dashboardNav" type="button">
+            <span class="nav-icon" aria-hidden="true">▦</span> Overview
+          </button>
+          <button class="nav-link" id="complaintsNav" type="button">
+            <span class="nav-icon nav-list-icon" aria-hidden="true">☷</span> My complaints
+            <span class="nav-count" id="navCount">0</span>
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-spark" aria-hidden="true">✳</span>
+            <strong>Small reports<br>make a big impact.</strong>
+            <span>Thanks for helping your community thrive.</span>
+          </div>
+          <button class="profile-button" id="profileButton" type="button" aria-label="Sign out">
+            <span class="avatar" id="userAvatar">U</span>
+            <span class="profile-copy"><strong id="userName">Community member</strong><small id="userRole">Resident</small></span>
+            <span class="signout-icon" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="live-status"><span></span> Service portal</span>
+            <button class="button button-primary top-create" id="createButton" type="button"><span aria-hidden="true">＋</span> New complaint</button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow" id="welcomeEyebrow">YOUR COMMUNITY, IN VIEW</p>
+              <h1 id="welcomeTitle">Good morning.</h1>
+              <p class="welcome-subtitle" id="welcomeSubtitle">Here’s the latest on the issues you’ve raised.</p>
+            </div>
+            <div class="date-pill"><span aria-hidden="true">◷</span><span id="todayDate"></span></div>
+          </section>
+
+          <section class="stats-grid" aria-label="Complaint summary">
+            <article class="stat-card stat-total">
+              <div class="stat-top"><span class="stat-label">Total reports</span><span class="stat-icon">▦</span></div>
+              <strong class="stat-value" id="statTotal">0</strong>
+              <span class="stat-foot">All your submitted concerns</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-label">Open</span><span class="stat-icon stat-icon-open">◷</span></div>
+              <strong class="stat-value" id="statOpen">0</strong>
+              <span class="stat-foot">Waiting for attention</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-label">In progress</span><span class="stat-icon stat-icon-progress">↗</span></div>
+              <strong class="stat-value" id="statProgress">0</strong>
+              <span class="stat-foot">Being looked into</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-label">Resolved</span><span class="stat-icon stat-icon-resolved">✓</span></div>
+              <strong class="stat-value" id="statResolved">0</strong>
+              <span class="stat-foot">Making a difference</span>
+            </article>
+          </section>
+
+          <section class="list-section" id="complaintSection">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">YOUR ACTIVITY</p>
+                <h2><span id="listTitle">Recent complaints</span> <span class="heading-count" id="listCount">0</span></h2>
+              </div>
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="searchInput" type="search" placeholder="Search reports..." aria-label="Search complaints">
+                <kbd>/</kbd>
+              </label>
+            </div>
+            <div class="list-toolbar">
+              <div class="filter-tabs" role="group" aria-label="Filter by status">
+                <button class="filter-tab is-selected" type="button" data-filter="all">All <span id="filterAllCount">0</span></button>
+                <button class="filter-tab" type="button" data-filter="open">Open</button>
+                <button class="filter-tab" type="button" data-filter="in-progress">In progress</button>
+                <button class="filter-tab" type="button" data-filter="resolved">Resolved</button>
+              </div>
+              <button class="refresh-button" id="refreshButton" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+            </div>
+            <div id="complaintList" class="complaint-list" aria-live="polite"></div>
+            <div id="emptyState" class="empty-state" hidden>
+              <span class="empty-illustration" aria-hidden="true">✳</span>
+              <h3 id="emptyTitle">Nothing here yet.</h3>
+              <p id="emptyDescription">When you submit a complaint, it’ll show up here.</p>
+              <button class="button button-outline" id="emptyCreateButton" type="button">Submit your first report <span aria-hidden="true">→</span></button>
+            </div>
+            <p id="listError" class="list-error" role="alert" hidden></p>
+          </section>
+          <footer class="content-footer"><span>Making our community better, one report at a time.</span><button class="text-button" id="footerRefresh" type="button">Last updated <span id="lastUpdated">just now</span> · Refresh</button></footer>
+        </main>
+      </section>
+    </div>
+
+    <dialog id="complaintDialog" class="dialog">
+      <form id="complaintForm" class="dialog-card" novalidate>
+        <div class="dialog-heading">
+          <div><p class="eyebrow" id="dialogEyebrow">COMMUNITY REPORT</p><h2 id="dialogTitle">New complaint</h2></div>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        </div>
+        <p class="dialog-description" id="dialogDescription">Tell us what’s going on. We’ll make sure it reaches the right people.</p>
+        <input id="complaintId" type="hidden">
+        <label class="field"><span>What needs attention?</span><input id="complaintTitle" name="title" maxlength="120" placeholder="e.g. Street light out on Oak Avenue" required></label>
+        <label class="field"><span>Category</span>
+          <input id="complaintCategory" name="category" list="categoryOptions" placeholder="e.g. Water &amp; sanitation" required>
+          <datalist id="categoryOptions">
+            <option value="Water &amp; sanitation"></option>
+            <option value="Roads &amp; transport"></option>
+            <option value="Electricity"></option>
+            <option value="Waste management"></option>
+            <option value="Public safety"></option>
+            <option value="Other"></option>
+          </datalist>
+        </label>
+        <label class="field"><span>Describe the issue</span><textarea id="complaintDescription" name="description" rows="4" maxlength="2000" placeholder="Share where it is and what you’ve noticed..." required></textarea><small class="field-hint">A few details help us respond faster.</small></label>
+        <p id="dialogError" class="form-message" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-primary" id="complaintSubmit" type="submit">Submit report <span aria-hidden="true">→</span></button></div>
+      </form>
+    </dialog>
+
+    <dialog id="detailDialog" class="dialog">
+      <div class="dialog-card detail-card">
+        <div class="dialog-heading">
+          <div><p class="eyebrow">REPORT DETAILS</p><h2 id="detailTitle">Complaint</h2></div>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        </div>
+        <div class="detail-meta" id="detailMeta"></div>
+        <p class="detail-description" id="detailDescription"></p>
+        <div id="resolutionPanel" class="resolution-panel" hidden><span class="resolution-check">✓</span><div><strong>Resolution update</strong><p id="resolutionText"></p><small id="resolutionBy"></small></div></div>
+        <div class="detail-actions" id="detailActions"></div>
+      </div>
+    </dialog>
+
+    <dialog id="resolveDialog" class="dialog">
+      <form id="resolveForm" class="dialog-card" novalidate>
+        <div class="dialog-heading">
+          <div><p class="eyebrow">OFFICER WORKSPACE</p><h2>Resolve this report</h2></div>
+          <button class="dialog-close" type="button" data-close-dialog aria-label="Close dialog">×</button>
+        </div>
+        <p class="dialog-description">Add a resolution note so the person who reported it knows what happened.</p>
+        <input id="resolveComplaintId" type="hidden">
+        <label class="field"><span>Resolution note</span><textarea id="resolutionNote" rows="4" maxlength="1000" placeholder="Describe the action taken..." required></textarea></label>
+        <p id="resolveError" class="form-message" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-primary" id="resolveSubmit" type="submit">Mark resolved <span aria-hidden="true">✓</span></button></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
